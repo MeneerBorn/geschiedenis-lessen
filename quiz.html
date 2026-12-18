@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz — Geschiedenis van meneer Born</title>
+  <link rel="stylesheet" href="css/tokens.css?v=10" />
+  <link rel="stylesheet" href="css/components.css?v=10" />
+  <link rel="stylesheet" href="css/site.css?v=10" />
+</head>
+<body>
+
+<header class="site-header">
+  <a id="btn-back" class="btn-back" style="display:block;text-decoration:none" href="index.html" title="Terug">‹</a>
+  <h1 id="deck-title">Quiz</h1>
+</header>
+
+<main class="quiz-main">
+  <div class="viewer-bar">
+    <span id="quiz-label" class="deel-label"></span>
+    <span id="quiz-progress" class="viewer-counter"></span>
+  </div>
+  <div class="quiz-meter"><div id="quiz-meter-fill" class="quiz-meter__fill"></div></div>
+
+  <!-- Vraag -->
+  <section id="quiz-card" class="quiz-card">
+    <p id="q-text" class="quiz-q"></p>
+
+    <!-- open vraag -->
+    <div id="open-box">
+      <textarea id="q-input" class="quiz-input" rows="3" placeholder="Schrijf je antwoord op, of zeg het hardop. Kijk pas daarna."></textarea>
+      <button id="btn-show" class="jptl-btn jptl-btn--primary">Toon antwoord</button>
+      <div id="answer-box" class="quiz-answer" hidden>
+        <p class="quiz-answer__label">Antwoord</p>
+        <p id="q-answer"></p>
+        <p class="quiz-answer__label">Had je het goed?</p>
+        <div class="quiz-rate">
+          <button class="jptl-btn jptl-btn--primary" data-rate="goed">Goed</button>
+          <button class="jptl-btn jptl-btn--secondary" data-rate="bijna">Een beetje</button>
+          <button class="jptl-btn jptl-btn--secondary" data-rate="fout">Nee</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- meerkeuze -->
+    <div id="mc-box" hidden>
+      <div id="mc-options" class="quiz-options"></div>
+      <div id="mc-feedback" class="quiz-feedback" hidden></div>
+      <button id="btn-mc-next" class="jptl-btn jptl-btn--primary" hidden>Volgende vraag</button>
+    </div>
+  </section>
+
+  <!-- Klaar -->
+  <section id="quiz-done" class="quiz-card quiz-done" hidden>
+    <p class="quiz-done__big">Klaar!</p>
+    <p id="done-text"></p>
+    <p id="done-herhaal" class="quiz-done__herhaal" hidden></p>
+    <div class="quiz-done__actions">
+      <button id="btn-again" class="jptl-btn jptl-btn--primary">Nog een keer</button>
+      <a id="btn-to-slides" class="jptl-btn jptl-btn--secondary" href="#">Terug naar de slides</a>
+    </div>
+  </section>
+
+  <p class="viewer-hint quiz-hint">Vragen die je nog niet wist, komen later in de quiz terug. Je bent klaar als je alles een keer goed hebt gehad.</p>
+</main>
+
+<script src="data/klassen.js?v=10"></script>
+<script src="js/leer.js?v=10"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const { klas, deck, params } = Leer.vindDeck();
+  // ?slide=4      quiz bij slide 4
+  // ?herhaal=1    alleen vragen die je eerder nog niet wist
+  // ?begrippen=1  begrippenquiz
+  // (niets)       eindquiz over het hele onderwerp
+
+  if (!deck || !deck.slides) location.replace('index.html');
+  else Leer.laadDeck(deck.id).then(start);
+
+  function start() {
+    const vragen = QUIZ[deck.id] || {};
+    const slidesUrl = `bekijk.html?klas=${encodeURIComponent(klas.id)}&deck=${encodeURIComponent(deck.id)}`;
+    $('deck-title').textContent = deck.titel;
+    Leer.kleurLabel($('quiz-label'), deck);
+    $('quiz-meter-fill').style.background = deck.kleur || 'var(--accent)';
+    $('btn-back').href = slidesUrl;
+    $('btn-to-slides').href = slidesUrl;
+
+    let pool, naam;
+    if (params.get('slide')) {
+      const nr = parseInt(params.get('slide'), 10);
+      const slide = deck.slides[nr - 1];
+      // Korte quiz: hooguit 6 vragen, elke keer een andere mix
+      pool = Leer.shuffle((slide && vragen[slide.img]) || []).slice(0, 6);
+      naam = `Quiz: ${slide ? slide.titel : ''}`;
+      $('btn-back').href = $('btn-to-slides').href = `${slidesUrl}#${nr}`;
+    } else if (params.get('herhaal')) {
+      pool = Leer.herhaalVragen(deck);
+      naam = 'Herhaal wat je nog niet wist';
+    } else if (params.get('begrippen')) {
+      pool = Leer.begripVragen(deck);
+      naam = `Begrippenquiz: ${deck.titel}`;
+      $('btn-to-slides').href = `begrippen.html?klas=${encodeURIComponent(klas.id)}&deck=${encodeURIComponent(deck.id)}`;
+      $('btn-to-slides').textContent = 'Terug naar de begrippen';
+      $('btn-back').href = $('btn-to-slides').href;
+    } else {
+      // Eindquiz: uit elke slide 2 vragen, door elkaar (interleaving)
+      pool = [];
+      for (const s of deck.slides) pool.push(...Leer.shuffle(vragen[s.img] || []).slice(0, 2));
+      naam = `Eindquiz: ${deck.titel}`;
+    }
+    $('quiz-label').textContent = naam;
+    document.title = `${naam} — Geschiedenis van meneer Born`;
+    run(pool);
+  }
+
+  function run(pool) {
+    const total = pool.length;
+    let queue = Leer.shuffle(pool);
+    let gehad = 0;
+    let eersteKeerGoed = 0;
+    const alGemist = new Set();
+
+    $('quiz-card').hidden = false;
+    $('quiz-done').hidden = true;
+
+    function progress() {
+      $('quiz-progress').textContent = `${gehad} / ${total} goed`;
+      $('quiz-meter-fill').style.width = `${total ? (gehad / total) * 100 : 0}%`;
+    }
+
+    function next() {
+      progress();
+      if (!queue.length) return done();
+      const q = queue[0];
+      $('q-text').textContent = q.v;
+      if (q.opties) showMC(q); else showOpen(q);
+    }
+
+    function result(q, goed) {
+      queue.shift();
+      if (goed) {
+        gehad++;
+        // In één keer goed: dan hoeft hij niet meer herhaald te worden
+        if (!alGemist.has(q)) { eersteKeerGoed++; Leer.nuGeweten(deck.id, q); }
+      } else {
+        alGemist.add(q);
+        Leer.nogNietGeweten(deck.id, q);
+        // Later in deze quiz terug laten komen, niet meteen
+        const pos = Math.min(queue.length, 2 + Math.floor(Math.random() * 3));
+        queue.splice(pos, 0, q);
+      }
+      next();
+    }
+
+    function showOpen(q) {
+      $('open-box').hidden = false;
+      $('mc-box').hidden = true;
+      $('q-input').value = '';
+      $('answer-box').hidden = true;
+      $('btn-show').hidden = false;
+      $('q-answer').textContent = q.a;
+      $('btn-show').onclick = () => { $('answer-box').hidden = false; $('btn-show').hidden = true; };
+      document.querySelectorAll('[data-rate]').forEach(b => {
+        b.onclick = () => result(q, b.dataset.rate === 'goed');
+      });
+      $('q-input').focus();
+    }
+
+    function showMC(q) {
+      $('open-box').hidden = true;
+      $('mc-box').hidden = false;
+      $('mc-feedback').hidden = true;
+      $('btn-mc-next').hidden = true;
+      const box = $('mc-options');
+      box.innerHTML = '';
+      const letters = 'ABCDEF';
+      q.opties.forEach((t, i) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-option';
+        b.innerHTML = `<span class="quiz-option__letter">${letters[i]}</span><span></span>`;
+        b.lastChild.textContent = t;
+        b.onclick = () => {
+          const goed = i === q.goed;
+          box.querySelectorAll('button').forEach((x, k) => {
+            x.disabled = true;
+            if (k === q.goed) x.classList.add('is-right');
+          });
+          if (!goed) b.classList.add('is-wrong');
+          $('mc-feedback').hidden = false;
+          $('mc-feedback').textContent = goed ? 'Goed!' : `Helaas. Het goede antwoord is ${letters[q.goed]}. Deze vraag komt later terug.`;
+          $('mc-feedback').className = 'quiz-feedback ' + (goed ? 'is-right' : 'is-wrong');
+          $('btn-mc-next').hidden = false;
+          $('btn-mc-next').onclick = () => result(q, goed);
+          $('btn-mc-next').focus();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function done() {
+      $('quiz-card').hidden = true;
+      $('quiz-done').hidden = false;
+      $('done-text').textContent = eersteKeerGoed === total
+        ? `Je had alle ${total} vragen in één keer goed. Sterk!`
+        : `Je had ${eersteKeerGoed} van de ${total} vragen in één keer goed. De rest heb je nu ook geoefend.`;
+      const n = Leer.herhaalIds(deck.id).length;
+      $('done-herhaal').hidden = n === 0;
+      $('done-herhaal').textContent = `Er staan nu ${n} ${n === 1 ? 'vraag' : 'vragen'} op je herhaallijst. Kom morgen of overmorgen terug en kies "Herhaal wat je nog niet wist": dan onthoud je het beter dan als je nu meteen opnieuw begint.`;
+      $('btn-again').onclick = () => start();
+    }
+
+    if (!total) {
+      $('q-text').textContent = params.get('herhaal')
+        ? 'Je herhaallijst is leeg. Alles wat je fout had, heb je inmiddels in één keer goed gehad.'
+        : 'Hier zijn nog geen quizvragen.';
+      $('open-box').hidden = true; $('mc-box').hidden = true;
+      $('quiz-progress').textContent = '';
+      return;
+    }
+    next();
+  }
+</script>
+</body>
+</html>

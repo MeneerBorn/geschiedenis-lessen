@@ -1,0 +1,32 @@
+// Begrippen bij "Het Britse Rijk" (5 havo).
+// De uitleg komt zo veel mogelijk letterlijk van de slides.
+
+BEGRIPPEN["britse-rijk"] = [
+  { deel: 1, term: "Pilgrim Fathers", uitleg: "Protestanten die in de Amerikaanse koloniën naar godsdienstvrijheid zochten." },
+  { deel: 1, term: "Vestigingskolonie", uitleg: "Kleine steden, gericht op landbouw, handel en nijverheid, waar mensen naartoe verhuisden om een nieuw leven op te bouwen. Zo ging het in het noorden van de oostkust." },
+  { deel: 1, term: "Plantage-economie", uitleg: "Economie waarin men op plantages tabak en katoen verbouwde. Het werk werd gedaan door slaven uit Afrika. Zo ging het in het zuiden van de oostkust." },
+  { deel: 1, term: "Driehoekshandel", uitleg: "Vanuit Europa bracht men wapens en textiel naar Afrika, vanuit Afrika slaven naar Noord-Amerika, en vanuit Noord-Amerika tabak en katoen naar Europa." },
+  { deel: 1, term: "Royal African Company", uitleg: "Britse compagnie die zich specialiseerde in de driehoekshandel." },
+  { deel: 1, term: "Trias politica", uitleg: "Scheiding tussen het maken van wetten, het uitvoeren van wetten en de rechtspraak." },
+  { deel: 1, term: "Volkssoevereiniteit", uitleg: "De overheid moet luisteren naar het volk." },
+  { deel: 1, term: "Natuurlijke rechten", uitleg: "Ieder mens heeft recht op vrijheid." },
+  { deel: 1, term: "No taxation without representation", uitleg: "De kolonisten wilden geen belasting betalen als ze geen inspraak hadden." },
+  { deel: 1, term: "Federale staat", uitleg: "Een samenwerkingsverband van deelstaten met één nationale overheid erboven, zoals de Verenigde Staten." },
+  { deel: 1, term: "Abolitionisme", uitleg: "Een beweging die streed voor de afschaffing van slavernij." },
+  { deel: 2, term: "Mogolrijk", uitleg: "Het rijk waar India onderdeel van was: heel veel kleine gebieden met eigen vorsten, met aan het hoofd de Mogolvorst." },
+  { deel: 2, term: "East India Company (EIC)", uitleg: "Britse handelscompagnie die in India handelde in katoen en specerijen, en later ook politieke macht kreeg." },
+  { deel: 2, term: "Factorij", uitleg: "Versterkte handelspost met kanonnen en muren." },
+  { deel: 2, term: "Verdrag van Allahabad", uitleg: "Verdrag uit 1765 tussen de EIC en de Mogolvorst: de EIC mocht belasting innen, in naam van de Mogolvorst. Zo kregen de Britten een deel van het bestuur in handen." },
+  { deel: 2, term: "Infrastructuur", uitleg: "Wegen en spoorwegen. Hiermee konden de Britten zichzelf en hun leger makkelijker verplaatsen in India." },
+  { deel: 2, term: "Suezkanaal", uitleg: "Kanaal in Egypte. Daardoor hoefden de Britten niet meer om Afrika heen te varen om India te bereiken." },
+  { deel: 2, term: "Emancipatie", uitleg: "Streven naar gelijke kansen en gelijke rechten." },
+  { deel: 2, term: "National Congress", uitleg: "Beweging van hoogopgeleide Indiërs, opgericht in 1885, die streefde naar emancipatie: gelijke kansen en gelijke rechten voor de Indiërs." },
+  { deel: 3, term: "Industriële revolutie", uitleg: "Ontwikkeling die rond 1750 begon, waarbij steeds meer producten met machines werden gemaakt." },
+  { deel: 3, term: "Afzetmarkt", uitleg: "Gebied waar je je producten verkoopt. De koloniën waren een afzetmarkt voor producten uit Groot-Brittannië, zoals kleding uit Manchester." },
+  { deel: 3, term: "Industrieel kapitalisme", uitleg: "Economie die draaide om goedkope arbeiders (lage lonen, kinderarbeid) en de productie van goederen, met invloedrijke fabriekseigenaren." },
+  { deel: 3, term: "Kapitalist", uitleg: "Ander woord voor fabriekseigenaar." },
+  { deel: 3, term: "Liberale markteconomie", uitleg: "Vrije handel in goederen, waarbij de overheid zich zo min mogelijk met de markt bemoeit." },
+  { deel: 3, term: "Sociale klasse", uitleg: "Een groep mensen die op basis van bezit en inkomen een vergelijkbare positie in de samenleving hebben." },
+  { deel: 3, term: "Reform Bill (1832)", uitleg: "Wet waardoor meer fabrieksbazen in het parlement kwamen en meer fabrieksbazen mochten stemmen." },
+  { deel: 3, term: "Factory Acts (1833)", uitleg: "Wetten met grenzen aan kinderarbeid en regels om het werk gezonder en veiliger te maken." },
+];

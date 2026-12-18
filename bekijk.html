@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slides — Geschiedenis van meneer Born</title>
+  <link rel="stylesheet" href="css/tokens.css?v=10" />
+  <link rel="stylesheet" href="css/components.css?v=10" />
+  <link rel="stylesheet" href="css/site.css?v=10" />
+</head>
+<body>
+
+<header class="site-header">
+  <a id="btn-back" class="btn-back" style="display:block;text-decoration:none" href="index.html" title="Terug">‹</a>
+  <h1 id="deck-title">Slides</h1>
+</header>
+
+<main class="viewer-main">
+
+  <!-- Eigen selectie van slides (afbeeldingen) -->
+  <section id="mode-images" hidden>
+    <div class="viewer-bar">
+      <span id="deel-label" class="deel-label"></span>
+      <span id="counter" class="viewer-counter"></span>
+    </div>
+    <div class="viewer-frame viewer-frame--img" id="img-frame">
+      <img id="slide-img" alt="" />
+      <button class="viewer-hit viewer-hit--prev" id="hit-prev" aria-label="Vorige slide"></button>
+      <button class="viewer-hit viewer-hit--next" id="hit-next" aria-label="Volgende slide"></button>
+    </div>
+    <div class="viewer-nav">
+      <button id="btn-prev" class="jptl-btn jptl-btn--secondary jptl-btn--small">‹ Vorige</button>
+      <button id="btn-next" class="jptl-btn jptl-btn--primary jptl-btn--small">Volgende ›</button>
+    </div>
+    <div class="viewer-quiz">
+      <a id="btn-slide-quiz" class="jptl-btn jptl-btn--secondary btn-quiz" hidden>Test jezelf</a>
+      <a id="btn-end-quiz-top" class="jptl-btn jptl-btn--primary" hidden>Doe de eindquiz</a>
+    </div>
+    <p class="section-label toc-label">Alle slides</p>
+    <nav id="toc" class="toc"></nav>
+    <div class="endquiz-box" id="endquiz-box" hidden>
+      <p>Alles doorgenomen? Test jezelf met vragen over het hele onderwerp, door elkaar.</p>
+      <a id="btn-end-quiz" class="jptl-btn jptl-btn--primary">Eindquiz: <span id="endquiz-name"></span></a>
+      <a id="btn-herhaal" class="jptl-btn jptl-btn--secondary btn-quiz" hidden></a>
+      <a id="btn-begrippen" class="jptl-btn jptl-btn--secondary" hidden>Begrippenlijst</a>
+    </div>
+  </section>
+
+  <!-- Heel Google Slides-deck -->
+  <section id="mode-embed" hidden>
+    <p class="section-label" id="deck-sub"></p>
+    <div class="viewer-frame">
+      <iframe id="viewer" allowfullscreen title="Slides"></iframe>
+    </div>
+    <div class="viewer-actions">
+      <a id="open-slides" class="jptl-btn jptl-btn--secondary jptl-btn--small" target="_blank" rel="noopener">Open in Google Slides</a>
+    </div>
+    <p class="viewer-hint">Klik op de slide of gebruik de pijltjestoetsen om verder te gaan. Zie je niets? Vraag meneer Born of het deck gedeeld is.</p>
+  </section>
+</main>
+
+<script src="data/klassen.js?v=10"></script>
+<script src="js/leer.js?v=10"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const klas = KLASSEN.find(k => k.id === params.get('klas'));
+  const deckId = params.get('deck');
+  const deck = klas && klas.decks.find(d => (d.id || d.slidesId) === deckId);
+  const $ = id => document.getElementById(id);
+
+  if (!deck) {
+    location.replace('index.html');
+  } else {
+    document.title = `${deck.titel} — Geschiedenis van meneer Born`;
+    $('deck-title').textContent = deck.titel;
+    $('btn-back').href = `index.html#${encodeURIComponent(klas.id)}`;
+    if (deck.slides) {
+      // Quizvragen laden (als die er zijn), daarna de viewer tonen
+      Leer.laadDeck(deck.id).then(showImages);
+    } else showEmbed();
+  }
+
+  function showEmbed() {
+    $('mode-embed').hidden = false;
+    const id = encodeURIComponent(deck.slidesId);
+    $('deck-sub').textContent = `${klas.naam} · ${deck.onderwerp}`;
+    $('viewer').src = `https://docs.google.com/presentation/d/${id}/embed?start=false&loop=false&delayms=60000`;
+    $('open-slides').href = `https://docs.google.com/presentation/d/${id}/present`;
+  }
+
+  function showImages() {
+    $('mode-images').hidden = false;
+    const slides = deck.slides;
+    const base = `slides/${encodeURIComponent(klas.id)}/${encodeURIComponent(deck.id)}/`;
+    const kleur = deck.kleur || 'var(--accent)';
+    $('deel-label').style.background = `color-mix(in oklch, ${kleur} 22%, var(--surface-page))`;
+    $('deel-label').style.borderColor = kleur;
+
+    // Inhoudsopgave, gegroepeerd per deelcontext
+    const toc = $('toc');
+    let deel = null, list = null;
+    const links = slides.map((s, i) => {
+      if (s.deel !== deel) {
+        deel = s.deel;
+        const h = document.createElement('h2');
+        h.className = 'toc-group';
+        h.textContent = deel;
+        list = document.createElement('ol');
+        list.className = 'toc-list';
+        toc.append(h, list);
+      }
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `#${i + 1}`;
+      a.textContent = s.titel;
+      li.appendChild(a);
+      list.appendChild(li);
+      return a;
+    });
+
+    // Volgende slide alvast laden
+    const preload = i => { if (slides[i]) new Image().src = base + slides[i].img; };
+
+    const vragen = QUIZ[deck.id] || {};
+    const quizBase = `quiz.html?klas=${encodeURIComponent(klas.id)}&deck=${encodeURIComponent(deck.id)}`;
+    const heeftQuiz = Object.keys(vragen).length > 0;
+    const deckQs = `klas=${encodeURIComponent(klas.id)}&deck=${encodeURIComponent(deck.id)}`;
+    if ((BEGRIPPEN[deck.id] || []).length) {
+      $('btn-begrippen').hidden = false;
+      $('btn-begrippen').href = `begrippen.html?${deckQs}`;
+    }
+    const nHerhaal = Leer.herhaalIds(deck.id).length;
+    if (nHerhaal) {
+      $('btn-herhaal').hidden = false;
+      $('btn-herhaal').href = `${quizBase}&herhaal=1`;
+      $('btn-herhaal').textContent = `Herhaal wat je nog niet wist (${nHerhaal})`;
+    }
+    if (heeftQuiz) {
+      $('endquiz-box').hidden = false;
+      $('endquiz-name').textContent = deck.titel;
+      $('btn-end-quiz').href = $('btn-end-quiz-top').href = quizBase;
+    }
+
+    let cur = 0;
+    function show(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      const s = slides[cur];
+      $('slide-img').src = base + s.img;
+      $('slide-img').alt = s.titel;
+      $('deel-label').textContent = s.deel;
+      $('counter').textContent = `${cur + 1} / ${slides.length}`;
+      $('btn-prev').disabled = cur === 0;
+      $('btn-next').disabled = cur === slides.length - 1;
+      links.forEach((a, k) => a.classList.toggle('is-current', k === cur));
+      const slideQuiz = (vragen[s.img] || []).length;
+      $('btn-slide-quiz').hidden = !slideQuiz;
+      $('btn-slide-quiz').href = `${quizBase}&slide=${cur + 1}`;
+      $('btn-end-quiz-top').hidden = !(heeftQuiz && cur === slides.length - 1);
+      if (location.hash !== `#${cur + 1}`) history.replaceState(null, '', `#${cur + 1}`);
+      preload(cur + 1);
+    }
+
+    const go = d => show(cur + d);
+    $('btn-prev').onclick = $('hit-prev').onclick = () => go(-1);
+    $('btn-next').onclick = $('hit-next').onclick = () => go(1);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    });
+    const fromHash = () => show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+    window.addEventListener('hashchange', () => { fromHash(); $('deel-label').scrollIntoView({ block: 'nearest' }); });
+    fromHash();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Begrippen — Geschiedenis van meneer Born</title>
+  <link rel="stylesheet" href="css/tokens.css?v=10" />
+  <link rel="stylesheet" href="css/components.css?v=10" />
+  <link rel="stylesheet" href="css/site.css?v=10" />
+</head>
+<body>
+
+<header class="site-header">
+  <a id="btn-back" class="btn-back" style="display:block;text-decoration:none" href="index.html" title="Terug">‹</a>
+  <h1 id="deck-title">Begrippen</h1>
+</header>
+
+<main class="quiz-main">
+  <div class="viewer-bar">
+    <span id="b-label" class="deel-label">Begrippenlijst</span>
+    <span id="b-count" class="viewer-counter"></span>
+  </div>
+  <div class="begrip-top">
+    <input id="b-search" class="deck-search" type="search" placeholder="Zoek een begrip…" autocomplete="off" />
+    <a id="btn-bquiz" class="jptl-btn jptl-btn--primary">Begrippenquiz</a>
+  </div>
+  <div id="b-list"></div>
+  <p id="b-empty" class="deck-empty" hidden>Geen begrip gevonden.</p>
+</main>
+
+<script src="data/klassen.js?v=10"></script>
+<script src="js/leer.js?v=10"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const { klas, deck } = Leer.vindDeck();
+  if (!deck || !deck.slides) location.replace('index.html');
+  else Leer.laadDeck(deck.id).then(start);
+
+  function start() {
+    const begrippen = BEGRIPPEN[deck.id] || [];
+    const delen = Leer.deelNamen(deck);
+    $('deck-title').textContent = deck.titel;
+    document.title = `Begrippen: ${deck.titel} — Geschiedenis van meneer Born`;
+    Leer.kleurLabel($('b-label'), deck);
+    $('btn-back').href = `bekijk.html?klas=${encodeURIComponent(klas.id)}&deck=${encodeURIComponent(deck.id)}`;
+    $('btn-bquiz').href = `quiz.html?klas=${encodeURIComponent(klas.id)}&deck=${encodeURIComponent(deck.id)}&begrippen=1`;
+
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    function render() {
+      const q = norm($('b-search').value.trim());
+      const lijst = begrippen.filter(b => !q || norm(b.term + ' ' + b.uitleg).includes(q));
+      $('b-count').textContent = `${lijst.length} begrippen`;
+      $('b-empty').hidden = lijst.length > 0;
+      let html = '', deel = null;
+      for (const b of lijst) {
+        if (b.deel !== deel) {
+          if (deel !== null) html += '</dl>';
+          deel = b.deel;
+          html += `<h2 class="toc-group">${Leer.esc(delen[deel - 1] || '')}</h2><dl class="begrip-list">`;
+        }
+        html += `<div class="begrip"><dt>${Leer.esc(b.term)}</dt><dd>${Leer.esc(b.uitleg)}</dd></div>`;
+      }
+      $('b-list').innerHTML = html + (deel !== null ? '</dl>' : '');
+    }
+    $('b-search').addEventListener('input', render);
+    render();
+  }
+</script>
+</body>
+</html>
