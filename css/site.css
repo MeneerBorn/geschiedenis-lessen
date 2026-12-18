@@ -322,3 +322,56 @@ main{
 }
 .begrip dt{ font-weight: var(--weight-bold); color: var(--text-heading); font-size: 18px; }
 .begrip dd{ font-size: 16px; line-height: 1.5; color: var(--text-body); margin-top: 2px; }
+
+/* ---- schermvullende weergave ---- */
+.viewer-bar__right{ display: flex; align-items: center; gap: var(--space-3); }
+body.lb-open{ overflow: hidden; }
+.lightbox{
+  position: fixed; inset: 0; z-index: 200; background: #111;
+  display: flex; align-items: center; justify-content: center;
+}
+.lightbox__stage{
+  position: relative; width: 100vw; height: 100vh; height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+}
+.lightbox__stage img{ max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+/* Staande telefoon: de slide zelf een kwartslag draaien, zodat hij het scherm vult */
+@media (orientation: portrait) and (pointer: coarse){
+  .lightbox__stage{
+    position: absolute; top: 50%; left: 50%; flex-shrink: 0;
+    width: 100vh; width: 100dvh; height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+.lb-hit{ position: absolute; top: 0; bottom: 0; width: 50%; background: none; border: 0; cursor: pointer; }
+.lb-hit--prev{ left: 0; }
+.lb-hit--next{ right: 0; }
+.lb-close{
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 20px; cursor: pointer;
+}
+.lb-counter{
+  position: absolute; bottom: 10px; right: 14px; z-index: 2;
+  font-family: var(--font-mono); font-size: 13px; color: #fff;
+  background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 6px; pointer-events: none;
+}
+.lb-tip{ display: none; }
+@media (orientation: portrait) and (pointer: coarse){
+  .lb-tip{
+    display: block; position: absolute; left: 0; right: 0; top: 16px; text-align: center;
+    color: #ddd; font-size: 13px; padding: 0 var(--space-4); pointer-events: none;
+  }
+}
+
+/* ---- telefoon: minder witruimte rond de slide ---- */
+@media (max-width: 700px){
+  main.viewer-main{ padding-left: var(--space-2); padding-right: var(--space-2); margin-top: var(--space-2); }
+  .viewer-main .viewer-bar{ padding: 0 var(--space-2); flex-wrap: wrap; }
+  .viewer-main .deel-label{ font-size: 13px; padding: var(--space-1) var(--space-3); }
+  .viewer-main .viewer-frame{ border-radius: var(--radius-sm, 4px); }
+  .viewer-main .viewer-nav, .viewer-main .toc, .viewer-main .toc-label, .viewer-main .endquiz-box{ margin-left: var(--space-2); margin-right: var(--space-2); }
+  .site-header{ padding: var(--space-4) var(--space-5) var(--space-3); }
+}
+.lb-tip{ animation: lb-tip-fade 4s forwards; }
+@keyframes lb-tip-fade{ 0%,70%{ opacity: 1; } 100%{ opacity: 0; } }
