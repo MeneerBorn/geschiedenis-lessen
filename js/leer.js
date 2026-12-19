@@ -20,7 +20,7 @@ const Leer = {
     return { klas, deck, params: p };
   },
 
-  // Namen van de deelcontexten, in volgorde (1, 2, 3 ...)
+  // Namen van de paragrafen, in volgorde (1.1, 1.2, 1.3 ...)
   deelNamen(deck) {
     return [...new Set(deck.slides.map(s => s.deel))];
   },

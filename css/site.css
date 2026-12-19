@@ -375,3 +375,19 @@ body.lb-open{ overflow: hidden; }
 }
 .lb-tip{ animation: lb-tip-fade 4s forwards; }
 @keyframes lb-tip-fade{ 0%,70%{ opacity: 1; } 100%{ opacity: 0; } }
+
+/* ---- toetsstof-bericht ---- */
+.toets-dialog{
+  max-width: min(440px, calc(100vw - 32px)); margin: auto;
+  border: none; border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: var(--surface-card); color: var(--text-body);
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+.toets-dialog::backdrop{ background: rgba(0,0,0,.45); }
+.toets-dialog__label{
+  font-size: 19px; line-height: 1.4; font-weight: var(--weight-bold);
+  color: var(--accent); margin: 0 0 var(--space-2);
+}
+.toets-dialog__tekst{ font-size: 19px; line-height: 1.5; color: #000; margin: 0 0 var(--space-4); }
+.toets-dialog .jptl-btn{ width: 100%; justify-content: center; }
