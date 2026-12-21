@@ -50,6 +50,21 @@ const KLASSEN = [
           { img: "14.jpg", deel: "Paragraaf 1.3: Sociaal-economische ontwikkelingen in het thuisland (1750-1900)", titel: "Wat waren de gevolgen van de industrialisatie voor de Britse samenleving?" },
         ],
       },
+      {
+        id: "duitsland",
+        titel: "Duitsland in Europa",
+        beschrijving: "Bekijk de stof per les",
+        onderwerp: "Historische context: Duitsland in Europa (1918-1991)",
+        kleur: "var(--tab-b)",
+        // Afbeeldingen staan in slides/5havo/duitsland/ (bron: slides 7, 17, 23, 28, 32 van het deck)
+        slides: [
+          { img: "01.jpg", deel: "Paragraaf 2.1: De opkomst van nazi-Duitsland (1918-1945)", titel: "Hoe eindigde voor Duitsland de Eerste Wereldoorlog?" },
+          { img: "02.jpg", deel: "Paragraaf 2.1: De opkomst van nazi-Duitsland (1918-1945)", titel: "Welke problemen kreeg de Republiek van Weimar?" },
+          { img: "03.jpg", deel: "Paragraaf 2.1: De opkomst van nazi-Duitsland (1918-1945)", titel: "Waarom werd het nationaalsocialisme populair in Duitsland?" },
+          { img: "04.jpg", deel: "Paragraaf 2.1: De opkomst van nazi-Duitsland (1918-1945)", titel: "Hoe greep Hitler de macht in Duitsland?" },
+          { img: "05.jpg", deel: "Paragraaf 2.1: De opkomst van nazi-Duitsland (1918-1945)", titel: "Wat waren de gevolgen van Hitlers machtsgreep?" },
+        ],
+      },
     ],
   },
 ];
